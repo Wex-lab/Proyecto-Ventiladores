@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Ventiladores</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/x-icon" href="#">
+</head>
+<body>
+    <!-- Barra de navegación superior -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container-fluid">
+            <!-- Botón para plegar/desplegar sidebar -->
+            <button class="btn btn-outline-light btn-sm me-2" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <!-- Logo y nombre del sistema -->
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-wind me-2"></i>
+                <span class="d-none d-md-inline">Sistema Ventiladores</span>
+                <span class="d-inline d-md-none">SV</span>
+            </a>
+            
+            <!-- Información del usuario y botón de cierre -->
+            <div class="navbar-nav ms-auto align-items-center">
+                <div class="d-none d-md-block me-3 text-white text-end">
+                    <div id="user-name" class="fw-bold small"></div>
+                    <small id="user-role" class="text-light"></small>
+                </div>
+                <button class="btn btn-outline-light btn-sm" onclick="cerrarSesion()">
+                    <i class="fas fa-sign-out-alt me-1"></i>
+                    <span class="d-none d-sm-inline">Salir</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar plegable -->
+            <nav id="sidebar" class="col-lg-2 col-md-3 sidebar">
+                <div class="position-sticky pt-5">
+                    <!-- Información del usuario en sidebar (solo móvil) -->
+                    <div class="d-md-none text-center mb-4 p-3 bg-light rounded">
+                        <div id="user-name-sidebar" class="fw-bold"></div>
+                        <small id="user-role-sidebar" class="text-muted"></small>
+                    </div>
+                    
+                    <!-- Menú de navegación -->
+                    <ul class="nav flex-column">
+                        <li class="nav-item mb-2">
+                            <a class="nav-link active" href="#" onclick="mostrarSeccion('dashboard')">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                <span class="menu-text">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link" href="#" onclick="mostrarSeccion('ventiladores')">
+                                <i class="fas fa-wind me-2"></i>
+                                <span class="menu-text">Ventiladores</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link" href="#" onclick="mostrarSeccion('agregar')">
+                                <i class="fas fa-plus-circle me-2"></i>
+                                <span class="menu-text">Agregar Ventilador</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link" href="#" onclick="mostrarSeccion('qr')">
+                                <i class="fas fa-qrcode me-2"></i>
+                                <span class="menu-text">Generar QR</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link" href="#" onclick="mostrarSeccion('mantenimientos')">
+                                <i class="fas fa-tools me-2"></i>
+                                <span class="menu-text">Mantenimientos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link" href="#" onclick="mostrarSeccion('reportes')">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                <span class="menu-text">Reportes</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mb-2">
+                            <a class="nav-link" href="#" onclick="mostrarSeccion('proveedores')">
+                                <i class="fas fa-truck me-2"></i>
+                                <span class="menu-text">Proveedores</span>
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <!-- Separador -->
+                    <hr class="my-4 d-none d-md-block">
+                    
+                    <!-- Acciones rápidas en sidebar -->
+                    <div class="d-none d-md-block">
+                        <h6 class="sidebar-subtitle">Acciones Rápidas</h6>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-sm btn-outline-primary" onclick="mostrarSeccion('agregar')">
+                                <i class="fas fa-plus me-1"></i> Nuevo Ventilador
+                            </button>
+                            <button class="btn btn-sm btn-outline-success" onclick="mostrarSeccion('qr')">
+                                <i class="fas fa-qrcode me-1"></i> Generar QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Contenido principal -->
+            <main id="mainContent" class="col-lg-10 col-md-9 ms-auto px-md-4">
+                <!-- Espacio para la barra fija -->
+                <div class="pt-5"></div>
+                
+                <!-- Dashboard -->
+                <div id="dashboard-content" class="content-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </h1>
+                        <button class="btn btn-outline-primary btn-sm" onclick="actualizarDatos()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+
+                    <!-- Alertas -->
+                    <div id="alert-container"></div>
+
+                    <!-- Tarjetas de estadísticas -->
+                    <div class="row mb-4">
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card card-primary h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="card-subtitle mb-2 text-muted">Total Ventiladores</h6>
+                                            <h2 class="card-title mb-0" id="total-ventiladores">0</h2>
+                                        </div>
+                                        <div class="card-icon">
+                                            <i class="fas fa-wind fa-2x opacity-25"></i>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <small class="text-muted">Equipos registrados en el sistema</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card card-success h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="card-subtitle mb-2 text-muted">Operativos</h6>
+                                            <h2 class="card-title mb-0" id="ventiladores-operativos">0</h2>
+                                        </div>
+                                        <div class="card-icon">
+                                            <i class="fas fa-check-circle fa-2x opacity-25"></i>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <small class="text-muted">En funcionamiento normal</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card card-warning h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="card-subtitle mb-2 text-muted">En Mantenimiento</h6>
+                                            <h2 class="card-title mb-0" id="ventiladores-mantenimiento">0</h2>
+                                        </div>
+                                        <div class="card-icon">
+                                            <i class="fas fa-tools fa-2x opacity-25"></i>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <small class="text-muted">Requieren atención técnica</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card card-danger h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="card-subtitle mb-2 text-muted">Con Fallas</h6>
+                                            <h2 class="card-title mb-0" id="ventiladores-falla">0</h2>
+                                        </div>
+                                        <div class="card-icon">
+                                            <i class="fas fa-exclamation-triangle fa-2x opacity-25"></i>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <small class="text-muted">Fuera de servicio</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráficos y tablas -->
+                    <div class="row">
+                        <div class="col-lg-8 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-wind me-2"></i>Ventiladores Recientes
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Código</th>
+                                                    <th>Modelo</th>
+                                                    <th>Ubicación</th>
+                                                    <th>Estado</th>
+                                                    <th>Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tabla-recientes">
+                                                <!-- Datos cargados por JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-bolt me-2"></i>Acciones Rápidas
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-grid gap-3">
+                                        <button class="btn btn-primary" onclick="mostrarSeccion('agregar')">
+                                            <i class="fas fa-plus me-2"></i>Agregar Ventilador
+                                        </button>
+                                        <button class="btn btn-success" onclick="mostrarSeccion('qr')">
+                                            <i class="fas fa-qrcode me-2"></i>Generar Código QR
+                                        </button>
+                                        <button class="btn btn-info" onclick="generarReporte()">
+                                            <i class="fas fa-file-pdf me-2"></i>Generar Reporte
+                                        </button>
+                                        <button class="btn btn-warning" onclick="simularEscanerQR()">
+                                            <i class="fas fa-camera me-2"></i>Escanear QR
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Ventiladores -->
+                <div id="ventiladores-content" class="content-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3">
+                            <i class="fas fa-wind me-2"></i>Gestión de Ventiladores
+                        </h1>
+                        <div class="d-flex gap-2">
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" placeholder="Buscar ventilador..." id="buscar-ventilador">
+                                <button class="btn btn-outline-secondary" type="button">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                            <button class="btn btn-primary" onclick="mostrarSeccion('agregar')">
+                                <i class="fas fa-plus me-2"></i>Nuevo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Modelo</th>
+                                            <th>N° Serie</th>
+                                            <th>Ubicación</th>
+                                            <th>Estado</th>
+                                            <th>Última Revisión</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-ventiladores">
+                                        <!-- Datos cargados por JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario para agregar ventilador -->
+                <div id="agregar-content" class="content-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3">
+                            <i class="fas fa-plus-circle me-2"></i>Agregar Nuevo Ventilador
+                        </h1>
+                        <button class="btn btn-secondary" onclick="mostrarSeccion('ventiladores')">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </button>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-body">
+                                    <form id="form-ventilador">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-hashtag me-1"></i>Código del Ventilador *
+                                                </label>
+                                                <input type="text" class="form-control" name="codigo" required
+                                                       placeholder="Ej: VM-001">
+                                                <div class="form-text">Identificador único del equipo</div>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-cogs me-1"></i>Modelo *
+                                                </label>
+                                                <input type="text" class="form-control" name="modelo" required
+                                                       placeholder="Ej: ResMed AirSense 10">
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-barcode me-1"></i>Número de Serie *
+                                                </label>
+                                                <input type="text" class="form-control" name="numeroSerie" required
+                                                       placeholder="Ej: RS123456789">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-truck me-1"></i>Proveedor *
+                                                </label>
+                                                <select class="form-select" name="proveedor" required>
+                                                    <option value="">Seleccionar proveedor</option>
+                                                    <option value="MediTech Solutions">MediTech Solutions</option>
+                                                    <option value="Respiratory Care">Respiratory Care</option>
+                                                    <option value="MediSupply">MediSupply</option>
+                                                    <option value="RVC Medical SRL">RVC Medical</option>
+                                                    <option value="Otro">Otro</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-map-marker-alt me-1"></i>Ubicación *
+                                                </label>
+                                                <select class="form-select" name="ubicacion" required>
+                                                    <option value="">Seleccionar ubicación</option>
+                                                    <option value="UCI - Piso 3">UCI - Piso 3</option>
+                                                    <option value="Emergencias">Emergencias</option>
+                                                    <option value="Terapia Intensiva">Terapia Intensiva</option>
+                                                    <option value="Pediatría">Pediatría</option>
+                                                    <option value="Neonatología">Neonatología</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-heartbeat me-1"></i>Estado *
+                                                </label>
+                                                <select class="form-select" name="estado" required>
+                                                    <option value="operativo">Operativo</option>
+                                                    <option value="mantenimiento">En Mantenimiento</option>
+                                                    <option value="falla">Con Fallas</option>
+                                                    <option value="reserva">En Reserva</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-12 mb-3">
+                                                <label class="form-label">
+                                                    <i class="fas fa-sticky-note me-1"></i>Observaciones
+                                                </label>
+                                                <textarea class="form-control" name="observaciones" rows="3"
+                                                          placeholder="Notas adicionales sobre el equipo..."></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-4">
+                                            <button type="button" class="btn btn-primary me-2" onclick="guardarVentilador()">
+                                                <i class="fas fa-save me-2"></i>Guardar Ventilador
+                                            </button>
+                                            <button type="reset" class="btn btn-outline-secondary">
+                                                <i class="fas fa-eraser me-2"></i>Limpiar Formulario
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-qrcode me-2"></i>Vista Previa QR
+                                    </h5>
+                                    <div id="qr-preview" class="my-3">
+                                        <div class="qr-placeholder p-4 border rounded bg-light">
+                                            <i class="fas fa-qrcode fa-5x text-muted"></i>
+                                            <p class="mt-2 text-muted small">Complete el formulario para ver el código QR</p>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-info">
+                                        <small>
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            El código QR se generará automáticamente al guardar el ventilador.
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generar QR -->
+                <div id="qr-content" class="content-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3">
+                            <i class="fas fa-qrcode me-2"></i>Generar Código QR
+                        </h1>
+                        <button class="btn btn-secondary" onclick="mostrarSeccion('ventiladores')">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </button>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Seleccionar</th>
+                                                    <th>Código</th>
+                                                    <th>Modelo</th>
+                                                    <th>Ubicación</th>
+                                                    <th>Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tabla-qr-seleccion">
+                                                <!-- Datos cargados por JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Código QR Generado</h5>
+                                    <div id="qr-generated" class="my-4 p-4 border rounded bg-white">
+                                        <div class="qr-placeholder">
+                                            <i class="fas fa-qrcode fa-6x text-muted"></i>
+                                            <p class="mt-2 text-muted">Seleccione un ventilador</p>
+                                        </div>
+                                    </div>
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-primary" id="btn-generar-qr" disabled onclick="generarQR()">
+                                            <i class="fas fa-qrcode me-2"></i>Generar QR
+                                        </button>
+                                        <button class="btn btn-success" id="btn-descargar-qr" disabled onclick="descargarQR()">
+                                            <i class="fas fa-download me-2"></i>Descargar QR
+                                        </button>
+                                        <button class="btn btn-info" onclick="imprimirQR()" disabled>
+                                            <i class="fas fa-print me-2"></i>Imprimir
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secciones adicionales (placeholder) -->
+                <div id="mantenimientos-content" class="content-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3">
+                            <i class="fas fa-tools me-2"></i>Mantenimientos
+                        </h1>
+                        <button class="btn btn-secondary" onclick="mostrarSeccion('dashboard')">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </button>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Módulo de mantenimientos en desarrollo.
+                    </div>
+                </div>
+
+                <div id="reportes-content" class="content-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3">
+                            <i class="fas fa-chart-bar me-2"></i>Reportes y Estadísticas
+                        </h1>
+                        <button class="btn btn-secondary" onclick="mostrarSeccion('dashboard')">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </button>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Módulo de reportes en desarrollo.
+                    </div>
+                </div>
+
+                <div id="proveedores-content" class="content-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3">
+                            <i class="fas fa-truck me-2"></i>Proveedores
+                        </h1>
+                        <button class="btn btn-secondary" onclick="mostrarSeccion('dashboard')">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </button>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Módulo de proveedores en desarrollo.
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-light border-top">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-6">
+                    <span class="text-muted small">
+                        <i class="fas fa-wind me-1"></i> Sistema de Gestión de Ventiladores Mecánicos
+                    </span>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="text-muted small">
+                        Caja de Salud Caminos - Santa Cruz | Versión 1.0
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    
+    <!-- Scripts de inicialización -->
+    <script>
+        // Inicializar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar autenticación
+            if (!verificarAutenticacion()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Cargar información del usuario
+            cargarInfoUsuario();
+            
+            // Inicializar sidebar
+            initSidebar();
+            
+            // Inicializar dashboard
+            if (typeof initDashboard === 'function') {
+                initDashboard();
+            }
+        });
+        
+        // Verificar autenticación
+        function verificarAutenticacion() {
+            const usuarioAutenticado = localStorage.getItem('usuarioAutenticado');
+            return usuarioAutenticado === 'true';
+        }
+        
+        // Cargar información del usuario
+        function cargarInfoUsuario() {
+            const nombre = localStorage.getItem('usuarioNombre') || 'Usuario';
+            const rol = localStorage.getItem('usuarioRol') || 'Rol no definido';
+            const institucion = localStorage.getItem('usuarioInstitucion') || 'Institución no definida';
+            
+            // Actualizar elementos
+            const userName = document.getElementById('user-name');
+            const userRole = document.getElementById('user-role');
+            const userNameSidebar = document.getElementById('user-name-sidebar');
+            const userRoleSidebar = document.getElementById('user-role-sidebar');
+            
+            if (userName) userName.textContent = nombre;
+            if (userRole) userRole.textContent = `${rol} - ${institucion}`;
+            if (userNameSidebar) userNameSidebar.textContent = nombre;
+            if (userRoleSidebar) userRoleSidebar.textContent = `${rol} - ${institucion}`;
+        }
+        
+        // Cerrar sesión
+        function cerrarSesion() {
+            if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+                localStorage.clear();
+                window.location.href = 'login.html';
+            }
+        }
+        
+        // Inicializar sidebar plegable
+        function initSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            
+            if (!sidebar || !sidebarToggle) return;
+            
+            // Cargar estado del sidebar desde localStorage
+            const sidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            
+            // Aplicar estado inicial
+            if (sidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+                sidebarToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+            
+            // Configurar evento para toggle
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+                
+                // Actualizar icono
+                const icon = this.querySelector('i');
+                if (sidebar.classList.contains('collapsed')) {
+                    icon.className = 'fas fa-bars';
+                    localStorage.setItem('sidebarCollapsed', 'true');
+                } else {
+                    icon.className = 'fas fa-times';
+                    localStorage.setItem('sidebarCollapsed', 'false');
+                }
+            });
+            
+            // Cerrar sidebar en móvil al hacer clic en un enlace
+            if (window.innerWidth < 768) {
+                const navLinks = sidebar.querySelectorAll('.nav-link');
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        sidebar.classList.add('collapsed');
+                        mainContent.classList.add('expanded');
+                        sidebarToggle.innerHTML = '<i class="fas fa-bars"></i>';
+                        localStorage.setItem('sidebarCollapsed', 'true');
+                    });
+                });
+            }
+        }
+    </script>
+</body>
+</html>
